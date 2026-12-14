@@ -168,7 +168,13 @@ let device = null;
 let heartCharacteristic = null;
 let historyData = safeRead(STORAGE.history, []);
 if (!Array.isArray(historyData)) historyData = [];
-historyData = historyData.filter(item => item && Number.isFinite(Number(item.bpm)) && Number(item.bpm) >= 25 && Number(item.bpm) <= 240).slice(0, MAX_HISTORY);
+// Migra registros de la versión anterior (n/t) sin perder el historial local.
+historyData = historyData.map(item => {
+  if (!item || typeof item !== 'object') return null;
+  const bpm = Number(item.bpm !== undefined ? item.bpm : item.n);
+  if (!Number.isFinite(bpm) || bpm < 25 || bpm > 240) return null;
+  return {bpm, mode:['rest','training','recovery'].includes(item.mode) ? item.mode : 'rest', source:item.source === 'BLE' ? 'BLE' : 'DEMO', timestamp:item.timestamp || new Date().toISOString()};
+}).filter(Boolean).slice(0, MAX_HISTORY);
 
 function safeRead(key, fallback) {
   try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
