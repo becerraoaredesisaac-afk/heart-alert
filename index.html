@@ -98,7 +98,8 @@ footer{max-width:1180px;margin:0 auto;padding:0 24px 35px;color:#858b9b;font-siz
         <button class="mode" type="button" data-mode="recovery" aria-pressed="false">Recuperación</button>
       </div>
       <div class="actions">
-        <button id="connect" type="button">Conectar sensor BLE</button>
+        <button id="connect" type="button">Conectar banda / reloj</button>
+        <button id="connectAny" type="button" class="secondary">Buscar otros dispositivos</button>
         <button id="disconnect" type="button" class="secondary" disabled>Desconectar</button>
         <button id="simulate" type="button" class="secondary">Generar demo</button>
         <button id="run" type="button" class="ghost">Iniciar demo automática</button>
@@ -312,7 +313,7 @@ function onHeartRate(event) {
   try { addReading(parseHeartRate(event.target.value), 'BLE'); }
   catch (error) { showStatus('No se pudo interpretar el dato del sensor.', true); }
 }
-async function connectBLE() {
+async function connectBLE(searchAll = false) {
   if (!window.isSecureContext) { showStatus('Bluetooth requiere una conexión segura HTTPS. Abre la web publicada mediante GitHub Pages.', true); return; }
   if (!navigator.bluetooth || !navigator.bluetooth.requestDevice) {
     showStatus('Este navegador no ofrece Web Bluetooth. Prueba Chrome en Android, Windows, macOS o Linux compatible. Safari de iPhone no lo admite de forma nativa.', true);
@@ -322,10 +323,14 @@ async function connectBLE() {
   try {
     $('connect').disabled = true;
     showStatus('Selecciona tu banda o reloj en la ventana del navegador…', false);
-    device = await navigator.bluetooth.requestDevice({filters:[{services:['heart_rate']} ]});
+    device = await navigator.bluetooth.requestDevice(searchAll ? {acceptAllDevices:true, optionalServices:['heart_rate','battery_service','device_information']} : {filters:[{services:['heart_rate']}], optionalServices:['battery_service','device_information']});
     device.addEventListener('gattserverdisconnected', onDisconnected);
     const server = await device.gatt.connect();
-    const service = await server.getPrimaryService('heart_rate');
+    let service;
+    try { service = await server.getPrimaryService('heart_rate'); }
+    catch (serviceError) {
+      throw new Error('El dispositivo seleccionado no ofrece el servicio Bluetooth estándar de frecuencia cardíaca (0x180D). Puede ser un reloj que solo comparte datos mediante su propia app.');
+    }
     heartCharacteristic = await service.getCharacteristic('heart_rate_measurement');
     await heartCharacteristic.startNotifications();
     heartCharacteristic.addEventListener('characteristicvaluechanged', onHeartRate);
@@ -392,7 +397,8 @@ function exportCSV() {
   const link = document.createElement('a'); link.href=url; link.download='heart-alert-historial.csv'; document.body.append(link); link.click(); link.remove(); URL.revokeObjectURL(url);
 }
 document.querySelectorAll('.mode').forEach(button => button.addEventListener('click', () => setMode(button.dataset.mode)));
-$('connect').addEventListener('click', connectBLE);
+$('connect').addEventListener('click', () => connectBLE(false));
+$('connectAny').addEventListener('click', () => connectBLE(true));
 $('disconnect').addEventListener('click', disconnectBLE);
 $('simulate').addEventListener('click', demoReading);
 $('run').addEventListener('click', () => {
