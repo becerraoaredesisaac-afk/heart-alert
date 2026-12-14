@@ -24,9 +24,9 @@ La aplicación está preparada para GitHub Pages. Mantiene el punto de entrada `
 1. Abre la web publicada mediante HTTPS.
 2. Usa un navegador compatible con Web Bluetooth (por ejemplo, Chrome en Android o en un ordenador compatible).
 3. Enciende una banda pectoral o reloj que exponga el perfil estándar Bluetooth Heart Rate.
-4. Pulsa **Conectar sensor BLE** y selecciona el dispositivo en el diálogo del navegador.
+4. Pulsa **Conectar banda / reloj** para filtrar dispositivos que anuncian el perfil Heart Rate. Si tu dispositivo no aparece, prueba **Buscar otros dispositivos**: podrás seleccionarlo manualmente y HEART ALERT comprobará si ofrece el servicio cardíaco estándar.
 
-No todos los relojes permiten compartir sus pulsaciones mediante el perfil Bluetooth estándar. Algunos requieren su propia aplicación o un protocolo propietario.
+La búsqueda ampliada no convierte protocolos propietarios en compatibles: si el reloj no ofrece el servicio Heart Rate (`0x180D`) y la característica de medición (`0x2A37`), la conexión se rechazará con un mensaje explicativo. Algunos relojes requieren su propia aplicación o una integración nativa con Apple Health / Health Connect.
 
 ## Compatibilidad
 
