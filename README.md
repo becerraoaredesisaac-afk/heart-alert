@@ -1,41 +1,27 @@
-# HEART ALERT — Complete Premium BLE
+# HEART ALERT 2.0 Professional
 
-Prototipo web educativo de monitorización deportiva de frecuencia cardíaca, con interfaz premium y compatibilidad Web Bluetooth para sensores que implementen el perfil estándar Heart Rate.
-
-## Publicación
-
-La aplicación está preparada para GitHub Pages. Mantiene el punto de entrada `index.html` y no necesita compilación ni dependencias externas.
+Panel web deportivo de frecuencia cardíaca, lectura BLE estándar, sesiones, estadísticas locales y alertas informativas.
 
 ## Funciones
+- Web Bluetooth para dispositivos con Heart Rate Service 0x180D y Measurement 0x2A37.
+- Parser BLE de BPM 8/16 bits, detección de contacto y RR intervals.
+- Limpieza de conexiones fallidas, desconexión y watchdog de lecturas caducadas.
+- Bloqueo de lecturas demo mientras el sensor está conectado.
+- Sesiones con media, máximo, mínimo, duración y exportación CSV.
+- Avisos tras tres lecturas consecutivas fuera de los límites configurados; notificaciones opcionales.
+- Historial local, migración del formato anterior y diseño responsive.
 
-- Interfaz adaptable a móviles y ordenadores.
-- Conexión BLE mediante Web Bluetooth al servicio Heart Rate (`0x180D`) y característica Heart Rate Measurement (`0x2A37`).
-- Lecturas del sensor identificadas como BLE y separadas de las lecturas simuladas.
-- Conexión, desconexión y gestión de pérdida de señal.
-- Modos de reposo, entrenamiento y recuperación.
-- Límites independientes y validados por actividad.
-- Aviso visual cuando una lectura queda fuera del rango configurado.
-- Historial local, gráfico y exportación CSV.
-- Perfil y contacto de emergencia guardados en el navegador.
-- Manejo de errores de almacenamiento y renderizado seguro del historial.
+## Publicación y prueba
+1. Abrir la web mediante HTTPS.
+2. Usar Chrome/Edge compatible en Android o escritorio.
+3. Activar una banda/reloj que emita el perfil estándar Heart Rate.
+4. Pulsar Conectar banda / reloj. Si no aparece, usar Buscar otros dispositivos.
+5. Iniciar una sesión para calcular sus estadísticas.
 
-## Cómo conectar un sensor
+No todos los relojes emiten Heart Rate BLE. Los protocolos propietarios requieren integraciones separadas. Safari de iPhone no ofrece Web Bluetooth nativo.
 
-1. Abre la web publicada mediante HTTPS.
-2. Usa un navegador compatible con Web Bluetooth (por ejemplo, Chrome en Android o en un ordenador compatible).
-3. Enciende una banda pectoral o reloj que exponga el perfil estándar Bluetooth Heart Rate.
-4. Pulsa **Conectar banda / reloj** para filtrar dispositivos que anuncian el perfil Heart Rate. Si tu dispositivo no aparece, prueba **Buscar otros dispositivos**: podrás seleccionarlo manualmente y HEART ALERT comprobará si ofrece el servicio cardíaco estándar.
+## Arquitectura iOS y Android
+Consulta mobile/README.md. Se propone CoreBluetooth y HealthKit en iOS; Bluetooth LE y Health Connect en Android. Estos adaptadores nativos aún no están implementados: requieren proyectos nativos, permisos, firma y pruebas físicas.
 
-La búsqueda ampliada no convierte protocolos propietarios en compatibles: si el reloj no ofrece el servicio Heart Rate (`0x180D`) y la característica de medición (`0x2A37`), la conexión se rechazará con un mensaje explicativo. Algunos relojes requieren su propia aplicación o una integración nativa con Apple Health / Health Connect.
-
-## Compatibilidad
-
-Web Bluetooth requiere un contexto seguro (HTTPS) y permiso explícito del usuario. No está soportado de forma nativa por Safari en iPhone/iPad ni por Firefox. En esos navegadores, el panel puede utilizarse en modo demostración, pero no conectar directamente un sensor mediante esta API.
-
-## Privacidad
-
-El perfil, el contacto y el historial se almacenan en `localStorage` del navegador. Esta versión no envía datos a servidores, no sincroniza entre dispositivos y no transmite alertas a contactos.
-
-## Seguridad y limitaciones
-
-HEART ALERT es un prototipo educativo, no un producto sanitario ni un sistema de emergencias. Los umbrales son configurables por el usuario y no son recomendaciones médicas. Las lecturas de sensores pueden ser inexactas o interrumpirse. Una lectura aislada fuera de rango no diagnostica una enfermedad. La aplicación no llama automáticamente al 112 ni contacta con hospitales. Ante dolor en el pecho, desmayo o dificultad intensa para respirar, detén la actividad y llama al 112; no esperes a que la aplicación confirme una alerta.
+## Privacidad y seguridad
+Perfil, contacto, historial y sesiones se guardan en el almacenamiento local del navegador. Las notificaciones son locales y opcionales. No se envían datos a servidores ni se contacta automáticamente con emergencias. HEART ALERT es un prototipo deportivo/educativo, no un dispositivo médico. Los límites son configurados por el usuario y no son recomendaciones médicas. Ante síntomas graves, detén el ejercicio y llama al 112.
