@@ -1,0 +1,21 @@
+{
+  "name": "heart-alert",
+  "version": "2.1.0",
+  "private": true,
+  "description": "HEART ALERT mobile app built with Capacitor",
+  "scripts": {
+    "web:check": "node --check app.js",
+    "cap:sync": "cap sync",
+    "android:open": "cap open android",
+    "ios:open": "cap open ios"
+  },
+  "dependencies": {
+    "@capacitor-community/bluetooth-le": "^7.0.0",
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/core": "^7.4.3",
+    "@capacitor/ios": "^7.4.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.3"
+  }
+}
