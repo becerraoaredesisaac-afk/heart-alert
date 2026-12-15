@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#090a0f">
 <meta name="description" content="HEART ALERT: panel deportivo de frecuencia cardíaca con conexión Bluetooth LE compatible y modo de demostración.">
-<title>HEART ALERT — Monitor cardíaco deportivo</title>
+<title>HEART ALERT 2.0 Professional</title>
+<meta name="application-name" content="HEART ALERT 2.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <style>
 :root{color-scheme:dark;--bg:#090a0f;--panel:#13151d;--panel2:#191c26;--line:#292d39;--text:#f4f5f8;--muted:#9ba1b1;--red:#ff4058;--red2:#a91832;--green:#42d392;--amber:#f2bd61;--radius:18px;--shadow:0 18px 50px #0005}
 *{box-sizing:border-box}
@@ -73,7 +75,7 @@ canvas{display:block;width:100%;height:190px;background:#0b0d13;border:1px solid
 footer{max-width:1180px;margin:0 auto;padding:0 24px 35px;color:#858b9b;font-size:11px}
 @media(max-width:760px){header{padding:16px}.header-right{font-size:10px}main{padding:22px 15px 35px}.topline{align-items:flex-start;flex-direction:column}.grid{grid-template-columns:1fr}.card{padding:17px}.bpm{font-size:76px}.fields{gap:8px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
-</style>
+.stats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:18px}.stat{background:#0d1017;border:1px solid #2b303d;border-radius:13px;padding:14px;min-width:0}.stat span,.stat small{display:block;color:var(--muted);font-size:11px}.stat strong{display:block;font-size:clamp(23px,4vw,34px);line-height:1.2;font-variant-numeric:tabular-nums;margin:6px 0}.connection-pill.stale{border-color:#795c25;background:#2c2415;color:#f5d38c}@media(max-width:600px){.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}</style>
 </head>
 <body>
 <header>
@@ -82,7 +84,7 @@ footer{max-width:1180px;margin:0 auto;padding:0 24px 35px;color:#858b9b;font-siz
 </header>
 <main>
   <div class="topline">
-    <div><p class="eyebrow">SPORTS HEART MONITORING</p><h1>Tu corazón, bajo control.</h1><p class="subhead">Seguimiento de frecuencia cardíaca durante el entrenamiento y la recuperación.</p></div>
+    <div><p class="eyebrow">SPORTS HEART MONITORING</p><h1>Tu rendimiento. En tiempo real.</h1><p class="subhead">Monitorización deportiva, sesiones y análisis de frecuencia cardíaca.</p></div>
     <span class="demo-pill" id="sourceBadge">DEMO · DATOS SIMULADOS</span>
   </div>
 
@@ -129,6 +131,11 @@ footer{max-width:1180px;margin:0 auto;padding:0 24px 35px;color:#858b9b;font-siz
     </section>
   </div>
 
+<section class="card section" id="sessionPanel">
+<div class="toolbar"><div><p class="eyebrow">LIVE SESSION</p><h2>Entrenamiento y estadísticas</h2></div><span class="connection-pill" id="sessionStatus">Sesión no iniciada</span></div>
+<div class="actions"><button id="startSession" type="button">Iniciar sesión</button><button id="endSession" type="button" class="secondary" disabled>Finalizar sesión</button><button id="enableNotifications" type="button" class="ghost">Activar notificaciones</button></div>
+<div class="stats-grid"><div class="stat"><span>Media</span><strong id="statAvg">—</strong><small>BPM</small></div><div class="stat"><span>Máxima</span><strong id="statMax">—</strong><small>BPM</small></div><div class="stat"><span>Mínima</span><strong id="statMin">—</strong><small>BPM</small></div><div class="stat"><span>Duración</span><strong id="statDuration">00:00</strong><small>min:seg</small></div></div>
+<p class="small-note" id="sessionHint">Las estadísticas se calculan con las lecturas de esta sesión.</p></section>
   <section class="card section">
     <div class="toolbar"><h2>Historial de mediciones</h2><div class="toolbar-actions"><button id="export" class="secondary" type="button">Exportar CSV</button><button id="clear" class="ghost" type="button">Borrar historial</button></div></div>
     <canvas id="chart" width="1000" height="190" role="img" aria-label="Gráfico de las últimas mediciones de frecuencia cardíaca"></canvas>
@@ -158,267 +165,7 @@ footer{max-width:1180px;margin:0 auto;padding:0 24px 35px;color:#858b9b;font-siz
 </main>
 <footer>HEART ALERT · Los datos del perfil, contacto e historial se guardan localmente en este navegador. No se envían a ningún servidor.</footer>
 
-<script>
-'use strict';
-const $ = id => document.getElementById(id);
-const STORAGE = {history:'haHistory',profile:'haProfile',contact:'haContact'};
-const MAX_HISTORY = 250;
-let mode = 'rest';
-let timer = null;
-let device = null;
-let heartCharacteristic = null;
-let historyData = safeRead(STORAGE.history, []);
-if (!Array.isArray(historyData)) historyData = [];
-// Migra registros de la versión anterior (n/t) sin perder el historial local.
-historyData = historyData.map(item => {
-  if (!item || typeof item !== 'object') return null;
-  const bpm = Number(item.bpm !== undefined ? item.bpm : item.n);
-  if (!Number.isFinite(bpm) || bpm < 25 || bpm > 240) return null;
-  return {bpm, mode:['rest','training','recovery'].includes(item.mode) ? item.mode : 'rest', source:item.source === 'BLE' ? 'BLE' : 'DEMO', timestamp:item.timestamp || new Date().toISOString()};
-}).filter(Boolean).slice(0, MAX_HISTORY);
+<script type="module" src="./app.js"></script>
 
-function safeRead(key, fallback) {
-  try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
-  catch (error) { console.warn('No se pudo leer el almacenamiento local:', error); return fallback; }
-}
-function safeWrite(key, value) {
-  try { localStorage.setItem(key, JSON.stringify(value)); return true; }
-  catch (error) { console.warn('No se pudo guardar en este navegador:', error); showStatus('No se pudieron guardar los datos. Comprueba el espacio disponible del navegador.', true); return false; }
-}
-function showStatus(message, isError) {
-  const node = $('sensorHelp');
-  node.textContent = message;
-  node.style.color = isError ? '#ffabb8' : '';
-}
-function getLimits() {
-  const map = {
-    rest: ['low','high'],
-    training: ['trainLow','trainHigh'],
-    recovery: ['recoveryLow','recoveryHigh']
-  };
-  const ids = map[mode];
-  return {low:Number($(ids[0]).value), high:Number($(ids[1]).value)};
-}
-function validateLimits() {
-  const ids = ['low','high','trainLow','trainHigh','recoveryLow','recoveryHigh'];
-  for (const id of ids) {
-    const field = $(id), value = Number(field.value);
-    if (!Number.isInteger(value) || value < 25 || value > 240) {
-      field.focus(); showStatus('Revisa los límites: deben ser números enteros entre 25 y 240 BPM.', true); return false;
-    }
-  }
-  for (const pair of [['low','high'],['trainLow','trainHigh'],['recoveryLow','recoveryHigh']]) {
-    if (Number($(pair[0]).value) >= Number($(pair[1]).value)) {
-      $(pair[1]).focus(); showStatus('En cada actividad, el máximo debe ser mayor que el mínimo.', true); return false;
-    }
-  }
-  return true;
-}
-function setMode(nextMode) {
-  mode = nextMode;
-  document.querySelectorAll('.mode').forEach(button => {
-    const active = button.dataset.mode === mode;
-    button.classList.toggle('active', active);
-    button.setAttribute('aria-pressed', String(active));
-  });
-  if (historyData.length) updateCurrentState(Number($('bpm').textContent));
-}
-function updateCurrentState(value) {
-  if (!Number.isFinite(value)) return;
-  const limits = getLimits();
-  const out = value < limits.low || value > limits.high;
-  $('state').textContent = out ? 'Fuera del rango configurado' : 'Dentro del rango configurado';
-  $('state').classList.toggle('bad', out);
-  $('alert').classList.toggle('show', out);
-  $('message').textContent = out ? 'Lectura de ' + value + ' BPM en modo ' + mode + '. Comprueba la señal y valora cómo te encuentras.' : '';
-}
-function addReading(value, source) {
-  const bpm = Math.round(Number(value));
-  if (!Number.isFinite(bpm) || bpm < 25 || bpm > 240) {
-    showStatus('El sensor ha enviado una lectura no válida (' + value + '). Se ha descartado.', true); return;
-  }
-  $('bpm').textContent = String(bpm);
-  $('time').textContent = 'Última lectura: ' + new Date().toLocaleString('es-ES');
-  $('sourceBadge').textContent = source === 'BLE' ? 'SENSOR BLE · DATO REAL DEL DISPOSITIVO' : 'DEMO · DATOS SIMULADOS';
-  $('sourceBadge').style.borderColor = source === 'BLE' ? '#23694d' : '';
-  $('sourceBadge').style.color = source === 'BLE' ? '#8ce5b8' : '';
-  $('headerStatus').textContent = source === 'BLE' ? 'SENSOR CONECTADO' : 'MODO DEMOSTRACIÓN';
-  $('headerDot').style.background = source === 'BLE' ? 'var(--green)' : 'var(--amber)';
-  updateCurrentState(bpm);
-  historyData.unshift({bpm, mode, source, timestamp:new Date().toISOString()});
-  historyData = historyData.slice(0, MAX_HISTORY);
-  safeWrite(STORAGE.history, historyData);
-  renderHistory();
-}
-function renderHistory() {
-  const container = $('history');
-  container.replaceChildren();
-  if (!historyData.length) {
-    const empty = document.createElement('div'); empty.className = 'empty'; empty.textContent = 'Todavía no hay mediciones.'; container.append(empty);
-  } else {
-    historyData.slice(0,8).forEach(item => {
-      const row = document.createElement('div'); row.className = 'history-row';
-      const left = document.createElement('span');
-      const strong = document.createElement('strong'); strong.textContent = item.bpm + ' BPM';
-      const detail = document.createElement('span'); detail.className = 'muted'; detail.textContent = ' · ' + item.mode + ' · ' + new Date(item.timestamp).toLocaleString('es-ES');
-      left.append(strong, detail);
-      const tag = document.createElement('span'); tag.className = 'tag'; tag.textContent = item.source === 'BLE' ? 'BLE' : 'DEMO';
-      row.append(left, tag); container.append(row);
-    });
-  }
-  drawChart();
-}
-function drawChart() {
-  const canvas = $('chart'), ctx = canvas.getContext('2d');
-  const width = canvas.width, height = canvas.height;
-  ctx.clearRect(0,0,width,height);
-  ctx.strokeStyle = '#292e3a'; ctx.lineWidth = 1;
-  for (let i=0;i<4;i++) { const y=18+i*48; ctx.beginPath(); ctx.moveTo(28,y); ctx.lineTo(width-16,y); ctx.stroke(); }
-  if (!historyData.length) {
-    ctx.fillStyle = '#858b9b'; ctx.font = '14px system-ui'; ctx.fillText('Las mediciones aparecerán aquí', 32, 100); return;
-  }
-  const points = historyData.slice(0,40).reverse();
-  const min = 30, max = 220, left = 28, right = width-18, top=18, bottom=160;
-  ctx.strokeStyle = '#ff4058'; ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.beginPath();
-  points.forEach((item,index) => {
-    const x = points.length === 1 ? (left+right)/2 : left + index*(right-left)/(points.length-1);
-    const y = bottom - (Math.max(min,Math.min(max,item.bpm))-min)/(max-min)*(bottom-top);
-    if (index===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
-  });
-  ctx.stroke();
-  points.forEach((item,index) => {
-    const x = points.length === 1 ? (left+right)/2 : left + index*(right-left)/(points.length-1);
-    const y = bottom - (Math.max(min,Math.min(max,item.bpm))-min)/(max-min)*(bottom-top);
-    ctx.fillStyle = item.source === 'BLE' ? '#42d392' : '#ff4058'; ctx.beginPath(); ctx.arc(x,y,3.5,0,Math.PI*2); ctx.fill();
-  });
-  ctx.fillStyle='#858b9b';ctx.font='11px system-ui';ctx.fillText('220',3,22);ctx.fillText('30',8,160);
-}
-function stopDemo() {
-  if (timer) { clearInterval(timer); timer=null; }
-  $('run').textContent='Iniciar demo automática';
-}
-function demoReading() {
-  const limits = getLimits();
-  const midpoint = (limits.low + limits.high)/2;
-  const spread = Math.max(5, (limits.high-limits.low)*0.28);
-  addReading(Math.round(midpoint + (Math.random()*2-1)*spread), 'DEMO');
-}
-function parseHeartRate(dataView) {
-  const flags = dataView.getUint8(0);
-  const is16Bit = (flags & 0x01) !== 0;
-  const bpm = is16Bit ? dataView.getUint16(1, true) : dataView.getUint8(1);
-  return bpm;
-}
-function onHeartRate(event) {
-  try { addReading(parseHeartRate(event.target.value), 'BLE'); }
-  catch (error) { showStatus('No se pudo interpretar el dato del sensor.', true); }
-}
-async function connectBLE(searchAll = false) {
-  if (!window.isSecureContext) { showStatus('Bluetooth requiere una conexión segura HTTPS. Abre la web publicada mediante GitHub Pages.', true); return; }
-  if (!navigator.bluetooth || !navigator.bluetooth.requestDevice) {
-    showStatus('Este navegador no ofrece Web Bluetooth. Prueba Chrome en Android, Windows, macOS o Linux compatible. Safari de iPhone no lo admite de forma nativa.', true);
-    return;
-  }
-  if (device) await disconnectBLE();
-  try {
-    $('connect').disabled = true;
-    showStatus('Selecciona tu banda o reloj en la ventana del navegador…', false);
-    device = await navigator.bluetooth.requestDevice(searchAll ? {acceptAllDevices:true, optionalServices:['heart_rate','battery_service','device_information']} : {filters:[{services:['heart_rate']}], optionalServices:['battery_service','device_information']});
-    device.addEventListener('gattserverdisconnected', onDisconnected);
-    const server = await device.gatt.connect();
-    let service;
-    try { service = await server.getPrimaryService('heart_rate'); }
-    catch (serviceError) {
-      throw new Error('El dispositivo seleccionado no ofrece el servicio Bluetooth estándar de frecuencia cardíaca (0x180D). Puede ser un reloj que solo comparte datos mediante su propia app.');
-    }
-    heartCharacteristic = await service.getCharacteristic('heart_rate_measurement');
-    await heartCharacteristic.startNotifications();
-    heartCharacteristic.addEventListener('characteristicvaluechanged', onHeartRate);
-    $('connectionState').textContent = 'Conectado · ' + (device.name || 'Sensor BLE');
-    $('connectionState').classList.add('connected');
-    $('disconnect').disabled = false;
-    $('headerStatus').textContent = 'SENSOR CONECTADO';
-    $('headerDot').style.background = 'var(--green)';
-    stopDemo();
-    showStatus('Sensor conectado. Las lecturas BLE se guardan en el historial con su origen identificado.', false);
-  } catch (error) {
-    device = null; heartCharacteristic = null;
-    $('connectionState').textContent = 'Sin sensor conectado';
-    $('connectionState').classList.remove('connected');
-    if (error && error.name === 'NotFoundError') showStatus('No se seleccionó ningún sensor.', true);
-    else showStatus('No se pudo conectar: ' + (error && error.message ? error.message : 'error desconocido') + '. Comprueba que el sensor esté encendido y sea compatible con el perfil Heart Rate.', true);
-  } finally { $('connect').disabled = false; }
-}
-function onDisconnected() {
-  if (heartCharacteristic) heartCharacteristic.removeEventListener('characteristicvaluechanged', onHeartRate);
-  heartCharacteristic = null; device = null;
-  $('connectionState').textContent = 'Sensor desconectado';
-  $('connectionState').classList.remove('connected');
-  $('disconnect').disabled = true;
-  $('headerStatus').textContent = 'MODO DEMOSTRACIÓN';
-  $('headerDot').style.background = 'var(--amber)';
-  $('sourceBadge').textContent = 'DEMO · DATOS SIMULADOS';
-  showStatus('El sensor se ha desconectado. Puedes volver a conectarlo cuando esté disponible.', true);
-}
-async function disconnectBLE() {
-  if (!device) return;
-  try { if (heartCharacteristic) { heartCharacteristic.removeEventListener('characteristicvaluechanged', onHeartRate); } if (device.gatt && device.gatt.connected) device.gatt.disconnect(); }
-  finally { onDisconnected(); }
-}
-function saveProfile() {
-  if (!validateLimits()) return;
-  const age = Number($('age').value);
-  if (!Number.isInteger(age) || age < 1 || age > 120) { $('age').focus(); showStatus('Introduce una edad válida entre 1 y 120 años.', true); return; }
-  const profile = {name:$('name').value.trim().slice(0,60),age,sport:$('sport').value,low:$('low').value,high:$('high').value,trainLow:$('trainLow').value,trainHigh:$('trainHigh').value,recoveryLow:$('recoveryLow').value,recoveryHigh:$('recoveryHigh').value};
-  if (safeWrite(STORAGE.profile, profile)) showStatus('Configuración guardada en este navegador.', false);
-}
-function loadProfile() {
-  const profile = safeRead(STORAGE.profile, null);
-  if (!profile || typeof profile !== 'object') return;
-  ['name','age','sport','low','high','trainLow','trainHigh','recoveryLow','recoveryHigh'].forEach(key => {
-    if (profile[key] !== undefined && $(key)) $(key).value = String(profile[key]);
-  });
-}
-function saveContact() {
-  const name = $('contact').value.trim(), phone = $('phone').value.trim();
-  if (!name || !phone) { $('saved').textContent = 'Introduce el nombre y el teléfono.'; return; }
-  if (!/^[+0-9() .-]{6,30}$/.test(phone)) { $('phone').focus(); $('saved').textContent = 'Revisa el formato del teléfono.'; return; }
-  if (safeWrite(STORAGE.contact, {name:name.slice(0,60),phone})) $('saved').textContent = 'Guardado en este navegador: ' + name + ' · ' + phone;
-}
-function loadContact() {
-  const contact = safeRead(STORAGE.contact, null);
-  if (contact && typeof contact === 'object') { $('contact').value = contact.name || ''; $('phone').value = contact.phone || ''; $('saved').textContent = 'Guardado en este navegador: ' + ($('contact').value) + ' · ' + ($('phone').value); }
-}
-function exportCSV() {
-  if (!historyData.length) { showStatus('No hay mediciones que exportar.', true); return; }
-  const rows = [['Fecha ISO','BPM','Actividad','Origen'], ...historyData.map(item => [item.timestamp,item.bpm,item.mode,item.source])];
-  const csv = '\uFEFF' + rows.map(row => row.map(value => '"' + String(value).replace(/"/g,'""') + '"').join(';')).join('\r\n');
-  const url = URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
-  const link = document.createElement('a'); link.href=url; link.download='heart-alert-historial.csv'; document.body.append(link); link.click(); link.remove(); URL.revokeObjectURL(url);
-}
-document.querySelectorAll('.mode').forEach(button => button.addEventListener('click', () => setMode(button.dataset.mode)));
-$('connect').addEventListener('click', () => connectBLE(false));
-$('connectAny').addEventListener('click', () => connectBLE(true));
-$('disconnect').addEventListener('click', disconnectBLE);
-$('simulate').addEventListener('click', demoReading);
-$('run').addEventListener('click', () => {
-  if (timer) { stopDemo(); return; }
-  if (device && device.gatt && device.gatt.connected) { showStatus('Desconecta el sensor antes de iniciar la demo.', true); return; }
-  $('run').textContent='Pausar demo automática';
-  demoReading(); timer=setInterval(demoReading,3000);
-});
-$('save').addEventListener('click', saveProfile);
-$('saveContact').addEventListener('click', saveContact);
-$('export').addEventListener('click', exportCSV);
-$('clear').addEventListener('click', () => {
-  if (!confirm('¿Seguro que quieres borrar todo el historial guardado en este navegador?')) return;
-  historyData=[]; try { localStorage.removeItem(STORAGE.history); } catch(error) { console.warn(error); }
-  renderHistory(); $('bpm').textContent='—'; $('state').textContent='Esperando lectura'; $('state').classList.remove('bad'); $('alert').classList.remove('show'); $('time').textContent='Todavía no hay una lectura registrada.';
-});
-loadProfile(); loadContact(); renderHistory();
-if (!navigator.bluetooth) {
-  $('sensorHelp').textContent='Web Bluetooth no está disponible en este navegador. Para conectar sensores, usa un navegador compatible en Android u ordenador. En iPhone, Safari no ofrece soporte BLE nativo.';
-}
-</script>
 </body>
 </html>
