@@ -8,7 +8,7 @@ Panel web deportivo de frecuencia cardíaca, lectura BLE estándar, sesiones, es
 - Limpieza de conexiones fallidas, desconexión y watchdog de lecturas caducadas.
 - Bloqueo de lecturas demo mientras el sensor está conectado.
 - Sesiones con media, máximo, mínimo, duración y exportación CSV.
-- Avisos tras tres lecturas consecutivas fuera de los límites configurados; notificaciones opcionales.
+- Aviso sonoro al detectar pulsaciones fuera de los límites configurados (con pausa de seguridad de 5 segundos entre sonidos); activa el sonido desde el panel para permitir audio en el navegador.\n- Avisos visuales tras tres lecturas consecutivas fuera de los límites configurados; notificaciones opcionales.
 - Historial local, migración del formato anterior y diseño responsive.
 
 ## Publicación y prueba
