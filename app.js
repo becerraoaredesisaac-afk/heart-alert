@@ -29,7 +29,12 @@ async function connectNativeBLE(){
     const nativeModule=await import('./mobile/native-ble.js');
     nativeBleStop=await nativeModule.startNativeHeartRate(
       measurement=>addReading(measurement.bpm,'BLE',measurement.rrIntervalsMs||[]),
-      ()=>onDisconnected()
+      ()=>onDisconnected(),
+      info=>{
+        const label=[info.manufacturer,info.name].filter(Boolean).join(' · ')||'Sensor BLE';
+        $('connectionState').textContent='Conectado · '+label;
+        status('Dispositivo identificado: '+label+'. HEART ALERT recibe pulsaciones mediante el perfil BLE estándar.');
+      }
     );
     nativeConnected=true;
     lastAt=Date.now();
