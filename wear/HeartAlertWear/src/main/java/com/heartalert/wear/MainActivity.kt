@@ -70,7 +70,7 @@ class MainActivity : ComponentActivity() {
             Wearable.getDataClient(this@MainActivity).putDataItem(request)
         }
         override fun onLapSummaryReceived(lapSummary: ExerciseLapSummary) {}
-        override fun onAvailabilityChanged(dataType: DataType, availability: Availability) {}
+        override fun onAvailabilityChanged(dataType: DataType<*, *>, availability: Availability) {}
     }
 
     override fun onDestroy() {
