@@ -16,12 +16,11 @@ function decodeText(value) {
   catch { return ''; }
 }
 
-export async function startNativeHeartRate(onMeasurement, onDisconnected = () => {}, onDevice = () => {}) {
+export async function startNativeHeartRate(onMeasurement, onDisconnected = () => {}, onDevice = () => {}, discoverAll = false) {
   await BleClient.initialize({ androidNeverForLocation: true });
-  const device = await BleClient.requestDevice({
-    services: [HR_SERVICE],
-    optionalServices: [DEVICE_INFO_SERVICE, BATTERY_SERVICE]
-  });
+  const device = await BleClient.requestDevice(discoverAll
+    ? { optionalServices: [HR_SERVICE, DEVICE_INFO_SERVICE, BATTERY_SERVICE] }
+    : { services: [HR_SERVICE], optionalServices: [DEVICE_INFO_SERVICE, BATTERY_SERVICE] });
   await BleClient.connect(device.deviceId, onDisconnected);
   try {
     let manufacturer = '';
