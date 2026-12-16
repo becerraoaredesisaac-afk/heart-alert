@@ -102,12 +102,14 @@ footer{max-width:1180px;margin:0 auto;padding:0 24px 35px;color:#858b9b;font-siz
       <div class="actions">
         <button id="connect" type="button">Conectar banda / reloj</button>
         <button id="connectAny" type="button" class="secondary">Buscar otros dispositivos</button>
+        <button id="connectAppleWatch" type="button" class="secondary">Conectar Apple Watch</button>
+        <button id="connectWearWatch" type="button" class="secondary">Conectar Galaxy / Wear OS</button>
         <button id="disconnect" type="button" class="secondary" disabled>Desconectar</button>
         <button id="simulate" type="button" class="secondary">Generar demo</button>
         <button id="run" type="button" class="ghost">Iniciar demo automática</button>
       </div>
       <div id="alert" class="alert" role="alert" aria-live="assertive"><strong>Lectura fuera del rango configurado</strong><p id="message"></p></div>
-      <p class="small-note" id="sensorHelp">BLE usa el servicio estándar Heart Rate (0x180D). La compatibilidad depende del navegador y del sensor.</p>
+      <p class="small-note" id="sensorHelp">BLE usa el servicio estándar Heart Rate (0x180D). Apple Watch y Wear OS necesitan su app complementaria nativa.</p>
       <div class="section" aria-labelledby="compatTitle">
         <h3 id="compatTitle">Compatibilidad de dispositivos</h3>
         <p class="small-note" id="compatibilityStatus">HEART ALERT identifica sensores BLE compatibles y muestra el fabricante cuando el dispositivo comparte esa información.</p>
