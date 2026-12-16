@@ -38,5 +38,8 @@ La conexión BLE nativa está integrada para uso con la app abierta. La monitori
 ## Estado y seguridad
 La compilación CI de Android genera un APK debug si pasa. No genera IPA ni firma de App Store. Probar con una banda física antes de usar en entrenamientos. HEART ALERT es una herramienta deportiva/educativa, no un dispositivo médico ni sistema de emergencias.
 
+## Adaptadores nativos en desarrollo
+Consulta [PROVIDER-INTEGRATION.md](./PROVIDER-INTEGRATION.md) para el código fuente watchOS, Wear OS y los puentes Capacitor. Los targets nativos anfitriones aún deben generarse y registrarse antes de compilar e instalar.
+
 ## Compatibilidad ampliada de dispositivos
 Consulta [DEVICE-COMPATIBILITY.md](./DEVICE-COMPATIBILITY.md) para la estrategia de integración de Apple Watch, Galaxy Watch, Xiaomi Smart Band, Garmin, Polar, Wahoo y sensores BLE estándar. La presencia de una familia en esa estrategia no significa que todos sus modelos estén ya soportados: la compatibilidad se confirma por modelo y firmware.
