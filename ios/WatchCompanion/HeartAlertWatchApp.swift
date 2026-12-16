@@ -125,6 +125,5 @@ final class WatchHeartRateMonitor: NSObject, ObservableObject, HKWorkoutSessionD
         DispatchQueue.main.async { self.status = error.localizedDescription; self.running = false }
     }
     func workoutBuilderDidCollectEvent(_ workoutBuilder: HKLiveWorkoutBuilder) {}
-    func workoutBuilder(_ workoutBuilder: HKLiveWorkoutBuilder, didCollectDataOf collectedTypes: Set<HKSampleType>) { }
     func session(_ session: WCSession, activationDidCompleteWith activationState: WCSessionActivationState, error: Error?) {}
 }
