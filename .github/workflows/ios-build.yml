@@ -39,7 +39,9 @@ jobs:
               }
           }
           SWIFT
-          gem install xcodeproj\n          ruby -rxcodeproj -e 'p = Xcodeproj::Project.open("ios/App/App.xcodeproj"); t = p.targets.find { |x| x.name == "App" }; g = p.main_group.find_subpath("App", true); %w[HeartAlertWatchReceiver.swift HeartAlertWatchPlugin.swift ViewController.swift].each { |f| r = g.new_file(f); t.source_build_phase.add_file_reference(r) }; %w[WatchConnectivity.framework].each { |f| r = p.frameworks_group.new_file("System/Library/Frameworks/#{f}"); t.frameworks_build_phase.add_file_reference(r) }; p.save'\n          python3 - <<'PY'
+          gem install xcodeproj
+          ruby -rxcodeproj -e 'p = Xcodeproj::Project.open("ios/App/App.xcodeproj"); t = p.targets.find { |x| x.name == "App" }; g = p.main_group.find_subpath("App", true); %w[HeartAlertWatchReceiver.swift HeartAlertWatchPlugin.swift ViewController.swift].each { |f| r = g.new_file(f); t.source_build_phase.add_file_reference(r) }; %w[WatchConnectivity.framework].each { |f| r = p.frameworks_group.new_file("System/Library/Frameworks/#{f}"); t.frameworks_build_phase.add_file_reference(r) }; p.save'
+          python3 - <<'PY'
           from pathlib import Path
           import re
           p=Path('ios/App/App/Base.lproj/Main.storyboard')

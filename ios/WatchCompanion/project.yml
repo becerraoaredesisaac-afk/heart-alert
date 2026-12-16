@@ -9,13 +9,16 @@ targets:
     platform: watchOS
     sources:
       - HeartAlertWatchApp.swift
+    info:
+      path: Info.plist
+      properties:
+        NSHealthShareUsageDescription: "HEART ALERT necesita leer tus pulsaciones durante el entrenamiento."
+        NSHealthUpdateUsageDescription: "HEART ALERT guarda el entrenamiento en Salud."
+        WKBackgroundModes:
+          - workout-processing
+        WKWatchKitApp: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.heartalert.watch
         SWIFT_VERSION: "5.9"
         CODE_SIGN_ENTITLEMENTS: HeartAlertWatch.entitlements
-        INFOPLIST_KEY_NSHealthShareUsageDescription: "HEART ALERT necesita leer tus pulsaciones durante el entrenamiento."
-        INFOPLIST_KEY_NSHealthUpdateUsageDescription: "HEART ALERT guarda el entrenamiento en Salud."
-        INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp: YES
-        INFOPLIST_KEY_WKBackgroundModes:
-          - workout-processing
