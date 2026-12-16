@@ -44,18 +44,18 @@ jobs:
               if not candidates: raise SystemExit('Capacitor MainActivity.java not found')
               p=candidates[0]
           s=p.read_text()
-          s=s.replace('import com.getcapacitor.BridgeActivity;', 'import com.getcapacitor.BridgeActivity;\\nimport android.os.Bundle;\\nimport com.heartalert.phonebridge.HeartAlertWearPlugin;')
-          s=s.replace('public class MainActivity extends BridgeActivity {', 'public class MainActivity extends BridgeActivity {\\n    @Override public void onCreate(Bundle savedInstanceState) {\\n        registerPlugin(HeartAlertWearPlugin.class);\\n        super.onCreate(savedInstanceState);\\n    }')
+          s=s.replace('import com.getcapacitor.BridgeActivity;', 'import com.getcapacitor.BridgeActivity;\nimport android.os.Bundle;\nimport com.heartalert.phonebridge.HeartAlertWearPlugin;')
+          s=s.replace('public class MainActivity extends BridgeActivity {', 'public class MainActivity extends BridgeActivity {\n    @Override public void onCreate(Bundle savedInstanceState) {\n        registerPlugin(HeartAlertWearPlugin.class);\n        super.onCreate(savedInstanceState);\n    }')
           p.write_text(s)
           gradle=Path('android/app/build.gradle')
           gs=gradle.read_text()
           if 'play-services-wearable' not in gs:
-              gs=gs.replace('dependencies {', "dependencies {\\n    implementation 'com.google.android.gms:play-services-wearable:19.0.0'")
+              gs=gs.replace('dependencies {', "dependencies {\n    implementation 'com.google.android.gms:play-services-wearable:19.0.0'")
               gradle.write_text(gs)
           manifest=Path('android/app/src/main/AndroidManifest.xml')
           ms=manifest.read_text()
           ms=ms.replace('<application', '<application')
-          ms=ms.replace('</application>', '        <service android:name="com.heartalert.phonebridge.HeartAlertWearReceiver" android:exported="true" android:permission="com.google.android.gms.permission.BIND_LISTENER">\\n            <intent-filter><action android:name="com.google.android.gms.wearable.BIND_LISTENER" /></intent-filter>\\n        </service>\\n    </application>')
+          ms=ms.replace('</application>', '        <service android:name="com.heartalert.phonebridge.HeartAlertWearReceiver" android:exported="true" android:permission="com.google.android.gms.permission.BIND_LISTENER">\n            <intent-filter><action android:name="com.google.android.gms.wearable.BIND_LISTENER" /></intent-filter>\n        </service>\n    </application>')
           if 'com.google.android.gms.wearable.BIND_LISTENER' not in ms: raise SystemExit('Wear Data Layer service manifest insertion failed')
           manifest.write_text(ms)
           PY
