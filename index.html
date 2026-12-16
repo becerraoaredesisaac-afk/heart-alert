@@ -108,6 +108,16 @@ footer{max-width:1180px;margin:0 auto;padding:0 24px 35px;color:#858b9b;font-siz
       </div>
       <div id="alert" class="alert" role="alert" aria-live="assertive"><strong>Lectura fuera del rango configurado</strong><p id="message"></p></div>
       <p class="small-note" id="sensorHelp">BLE usa el servicio estándar Heart Rate (0x180D). La compatibilidad depende del navegador y del sensor.</p>
+      <div class="section" aria-labelledby="compatTitle">
+        <h3 id="compatTitle">Compatibilidad de dispositivos</h3>
+        <p class="small-note" id="compatibilityStatus">HEART ALERT identifica sensores BLE compatibles y muestra el fabricante cuando el dispositivo comparte esa información.</p>
+        <div class="protocol">
+          <div><b>BLE</b><span>Bandas de pecho y relojes que transmitan Heart Rate 0x180D: conexión directa disponible.</span></div>
+          <div><b>APPLE</b><span>Apple Watch: integración watchOS + HealthKit pendiente.</span></div>
+          <div><b>WEAR</b><span>Samsung Galaxy Watch y otros Wear OS: integración de reloj pendiente.</span></div>
+          <div><b>OTROS</b><span>Xiaomi, Huawei, Garmin, Fitbit, Amazfit, Polar, Suunto y COROS: compatibilidad según modelo y protocolo disponible.</span></div>
+        </div>
+      </div>
     </section>
 
     <section class="card" aria-labelledby="profileTitle">
