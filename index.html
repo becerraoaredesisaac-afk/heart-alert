@@ -75,7 +75,7 @@ canvas{display:block;width:100%;height:190px;background:#0b0d13;border:1px solid
 footer{max-width:1180px;margin:0 auto;padding:0 24px 35px;color:#858b9b;font-size:11px}
 @media(max-width:760px){header{padding:16px}.header-right{font-size:10px}main{padding:22px 15px 35px}.topline{align-items:flex-start;flex-direction:column}.grid{grid-template-columns:1fr}.card{padding:17px}.bpm{font-size:76px}.fields{gap:8px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
-.stats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:18px}.stat{background:#0d1017;border:1px solid #2b303d;border-radius:13px;padding:14px;min-width:0}.stat span,.stat small{display:block;color:var(--muted);font-size:11px}.stat strong{display:block;font-size:clamp(23px,4vw,34px);line-height:1.2;font-variant-numeric:tabular-nums;margin:6px 0}.connection-pill.stale{border-color:#795c25;background:#2c2415;color:#f5d38c}@media(max-width:600px){.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}</style>
+.stats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:18px}.stat{background:#0d1017;border:1px solid #2b303d;border-radius:13px;padding:14px;min-width:0}.stat span,.stat small{display:block;color:var(--muted);font-size:11px}.stat strong{display:block;font-size:clamp(23px,4vw,34px);line-height:1.2;font-variant-numeric:tabular-nums;margin:6px 0}.connection-pill.stale{border-color:#795c25;background:#2c2415;color:#f5d38c}@media(max-width:600px){.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}} .device-readiness div{align-items:flex-start}.ready{color:var(--green)}.pending{color:var(--amber)}.conditional{color:#c4c9d5}</style>
 </head>
 <body>
 <header>
@@ -113,12 +113,14 @@ footer{max-width:1180px;margin:0 auto;padding:0 24px 35px;color:#858b9b;font-siz
       <div class="section" aria-labelledby="compatTitle">
         <h3 id="compatTitle">Compatibilidad de dispositivos</h3>
         <p class="small-note" id="compatibilityStatus">HEART ALERT identifica sensores BLE compatibles y muestra el fabricante cuando el dispositivo comparte esa información.</p>
-        <div class="protocol">
-          <div><b>BLE</b><span>Bandas de pecho y relojes que transmitan Heart Rate 0x180D: conexión directa disponible.</span></div>
-          <div><b>APPLE</b><span>Apple Watch: integración watchOS + HealthKit pendiente.</span></div>
-          <div><b>WEAR</b><span>Samsung Galaxy Watch y otros Wear OS: integración de reloj pendiente.</span></div>
-          <div><b>OTROS</b><span>Xiaomi, Huawei, Garmin, Fitbit, Amazfit, Polar, Suunto y COROS: compatibilidad según modelo y protocolo disponible.</span></div>
+        <div class="protocol device-readiness">
+          <div><b>BLE ESTÁNDAR</b><span><strong class="ready">Disponible en app nativa</strong> · Bandas de pecho y relojes que publiquen Heart Rate 0x180D / 0x2A37.</span></div>
+          <div><b>APPLE WATCH</b><span><strong class="pending">Código complementario preparado</strong> · Falta generar el target watchOS/iOS, activar HealthKit y firmar con Xcode.</span></div>
+          <div><b>GALAXY / WEAR OS</b><span><strong class="pending">Puente Android en integración</strong> · El reloj necesita instalar su app Wear OS y emparejarse con el móvil.</span></div>
+          <div><b>XIAOMI / HUAWEI</b><span><strong class="conditional">Según modelo</strong> · Conexión directa si ofrece BLE estándar; SDK propietario aún no integrado.</span></div>
+          <div><b>GARMIN / FITBIT / AMAZFIT / POLAR / SUUNTO / COROS</b><span><strong class="conditional">Según modelo</strong> · No se declara compatibilidad hasta comprobar el protocolo y probar el dispositivo.</span></div>
         </div>
+        <p class="small-note">La app web no puede leer HealthKit ni sensores de reloj directamente. Los botones de Apple Watch y Wear OS requieren sus complementos nativos instalados.</p>
       </div>
     </section>
 
