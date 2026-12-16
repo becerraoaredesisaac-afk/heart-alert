@@ -1,10 +1,11 @@
 {
   "name": "heart-alert",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "private": true,
   "description": "HEART ALERT mobile app built with Capacitor",
   "scripts": {
     "web:check": "node --check app.js",
+    "build": "vite build",
     "cap:sync": "cap sync",
     "android:open": "cap open android",
     "ios:open": "cap open ios"
@@ -16,6 +17,8 @@
     "@capacitor/ios": "^7.4.3"
   },
   "devDependencies": {
-    "@capacitor/cli": "^7.4.3"
+    "@capacitor/cli": "^7.4.3",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5"
   }
 }
