@@ -38,8 +38,13 @@ Integración pendiente:
 ## Xiaomi, Huawei, Garmin, Fitbit, Amazfit, Polar, Suunto y COROS
 No existe una API BLE universal que permita leer cualquier reloj de estas marcas. Se admite directamente cualquier modelo que publique Heart Rate Service 0x180D / Measurement 0x2A37. Para otros modelos, añadir un adaptador solo cuando exista SDK/API oficial y acceso autorizado. No usar protocolos privados no verificados.
 
+## Compilaciones automáticas
+- Android anfitrión + puente de Wear Data Layer: workflow `.github/workflows/mobile-build.yml`; genera un APK debug de prueba.
+- App iOS anfitriona + companion watchOS: workflow `.github/workflows/ios-build.yml`; compila artefactos para simuladores, no firmados para distribución.
+- App complementaria Wear OS: workflow `.github/workflows/wear-build.yml`; genera un APK debug independiente del reloj.
+
 ## Estado de entrega
-Los archivos de companion y el contrato están añadidos como código fuente de integración. No afirmar que Apple Watch o Wear OS ya conectan con la app publicada: faltan los proyectos nativos anfitriones, registro del plugin y pruebas en hardware. La app web no puede acceder a HealthKit ni a Health Services por sí sola.
+Los archivos de companion, los puentes y las canalizaciones de compilación están añadidos como código fuente de integración. No afirmar que Apple Watch o Wear OS ya conectan con la app publicada: faltan pruebas en hardware, firma de distribución, emparejamiento y verificación de transferencia en segundo plano. La app web no puede acceder a HealthKit ni a Health Services por sí sola.
 
 ## Controles en HEART ALERT
 La interfaz ya incluye botones separados para Apple Watch y Galaxy / Wear OS. En la web o en una compilación móvil sin los plugins nativos registrados, mostrarán un error explícito; no se generan pulsaciones ficticias. En el reloj, el usuario debe iniciar la sesión de entrenamiento para que HealthKit/Health Services entregue datos.
