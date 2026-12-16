@@ -8,6 +8,9 @@ on:
       - 'capacitor.config.ts'
       - 'vite.config.js'
       - 'mobile/**'
+      - 'android/**'
+      - 'wear/**'
+      - 'ios/**'
       - 'index.html'
       - 'app.js'
 jobs:
@@ -17,10 +20,40 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
       - run: npm install
       - run: npm run build
-      - run: npx cap add android
+      # The bridge sources live in the repository's android/PhoneBridge folder.
+      # Capacitor requires a complete generated Android project, so preserve those
+      # sources while regenerating the host project.
+      - name: Generate Android host and install Wear OS bridge
+        shell: bash
+        run: |
+          mkdir -p /tmp/heart-alert-android-bridge
+          if [ -d android/PhoneBridge ]; then cp -R android/PhoneBridge /tmp/heart-alert-android-bridge/; fi
+          rm -rf android
+          npx cap add android
+          mkdir -p android/app/src/main/java/com/heartalert/phonebridge
+          cp /tmp/heart-alert-android-bridge/PhoneBridge/HeartAlertWearPlugin.java android/app/src/main/java/com/heartalert/phonebridge/
+          cp wear/PhoneBridge/HeartAlertWearReceiver.kt android/app/src/main/java/com/heartalert/phonebridge/
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('android/app/src/main/java/com/heartalert/app/MainActivity.java')
+          if not p.exists():
+              candidates=list(Path('android/app/src/main/java').rglob('MainActivity.java'))
+              if not candidates: raise SystemExit('Capacitor MainActivity.java not found')
+              p=candidates[0]
+          s=p.read_text()
+          s=s.replace('import com.getcapacitor.BridgeActivity;', 'import com.getcapacitor.BridgeActivity;\\nimport android.os.Bundle;\\nimport com.heartalert.phonebridge.HeartAlertWearPlugin;')
+          s=s.replace('public class MainActivity extends BridgeActivity {', 'public class MainActivity extends BridgeActivity {\\n    @Override public void onCreate(Bundle savedInstanceState) {\\n        registerPlugin(HeartAlertWearPlugin.class);\\n        super.onCreate(savedInstanceState);\\n    }')
+          p.write_text(s)
+          manifest=Path('android/app/src/main/AndroidManifest.xml')
+          ms=manifest.read_text()
+          ms=ms.replace('<application', '<application')
+          ms=ms.replace('</application>', '        <service android:name="com.heartalert.phonebridge.HeartAlertWearReceiver" android:exported="true">\\n            <intent-filter><action android:name="com.google.android.gms.wearable.BIND_LISTENER" /></intent-filter>\\n        </service>\\n    </application>')
+          if 'com.google.android.gms.wearable.BIND_LISTENER' not in ms: raise SystemExit('Wear Data Layer service manifest insertion failed')
+          manifest.write_text(ms)
+          PY
       - run: npx cap sync android
       - uses: android-actions/setup-android@v3
       - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
