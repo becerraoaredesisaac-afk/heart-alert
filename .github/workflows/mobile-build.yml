@@ -30,7 +30,9 @@ jobs:
         shell: bash
         run: |
           mkdir -p /tmp/heart-alert-android-bridge
-          mkdir -p /tmp/heart-alert-android-bridge/PhoneBridge\n          cp android/PhoneBridge/HeartAlertWearPlugin.java /tmp/heart-alert-android-bridge/PhoneBridge/\n          cp android/PhoneBridge/HeartAlertWearReceiver.java /tmp/heart-alert-android-bridge/PhoneBridge/
+          mkdir -p /tmp/heart-alert-android-bridge/PhoneBridge
+          cp android/PhoneBridge/HeartAlertWearPlugin.java /tmp/heart-alert-android-bridge/PhoneBridge/
+          cp android/PhoneBridge/HeartAlertWearReceiver.java /tmp/heart-alert-android-bridge/PhoneBridge/
           rm -rf android
           npx cap add android
           mkdir -p android/app/src/main/java/com/heartalert/phonebridge
