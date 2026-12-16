@@ -30,12 +30,12 @@ jobs:
         shell: bash
         run: |
           mkdir -p /tmp/heart-alert-android-bridge
-          if [ -d android/PhoneBridge ]; then cp -R android/PhoneBridge /tmp/heart-alert-android-bridge/; fi
+          mkdir -p /tmp/heart-alert-android-bridge/PhoneBridge\n          cp android/PhoneBridge/HeartAlertWearPlugin.java /tmp/heart-alert-android-bridge/PhoneBridge/\n          cp android/PhoneBridge/HeartAlertWearReceiver.java /tmp/heart-alert-android-bridge/PhoneBridge/
           rm -rf android
           npx cap add android
           mkdir -p android/app/src/main/java/com/heartalert/phonebridge
           cp /tmp/heart-alert-android-bridge/PhoneBridge/HeartAlertWearPlugin.java android/app/src/main/java/com/heartalert/phonebridge/
-          cp android/PhoneBridge/HeartAlertWearReceiver.java android/app/src/main/java/com/heartalert/phonebridge/
+          cp /tmp/heart-alert-android-bridge/PhoneBridge/HeartAlertWearReceiver.java android/app/src/main/java/com/heartalert/phonebridge/
           python3 - <<'PY'
           from pathlib import Path
           p=Path('android/app/src/main/java/com/heartalert/app/MainActivity.java')
