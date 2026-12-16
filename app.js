@@ -32,6 +32,8 @@ async function connectNativeBLE(){
       ()=>onDisconnected()
     );
     nativeConnected=true;
+    lastAt=Date.now();
+    watchdog();
     $('connectionState').textContent='Conectado · sensor BLE';
     $('connectionState').classList.add('connected');
     $('disconnect').disabled=false;
