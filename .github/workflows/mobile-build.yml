@@ -3,6 +3,7 @@ on:
   workflow_dispatch:
   push:
     paths:
+      - '.github/workflows/mobile-build.yml'
       - 'package.json'
       - 'capacitor.config.ts'
       - 'vite.config.js'
