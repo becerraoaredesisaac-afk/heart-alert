@@ -1,0 +1,64 @@
+name: iOS and watchOS build
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/ios-build.yml'
+      - 'package.json'
+      - 'capacitor.config.ts'
+      - 'vite.config.js'
+      - 'mobile/**'
+      - 'ios/**'
+      - 'index.html'
+      - 'app.js'
+jobs:
+  ios-simulator:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npm run build
+      - name: Generate iOS host and register HealthKit watch bridge
+        shell: bash
+        run: |
+          mkdir -p /tmp/heart-alert-ios-bridge/PhoneBridge /tmp/heart-alert-ios-bridge/WatchCompanion
+          cp ios/PhoneBridge/*.swift /tmp/heart-alert-ios-bridge/PhoneBridge/
+          cp ios/WatchCompanion/* /tmp/heart-alert-ios-bridge/WatchCompanion/
+          rm -rf ios
+          npx cap add ios
+          cp /tmp/heart-alert-ios-bridge/PhoneBridge/*.swift ios/App/App/
+          cp -R /tmp/heart-alert-ios-bridge/WatchCompanion ios/
+          cat > ios/App/App/ViewController.swift <<'SWIFT'
+          import Capacitor
+          class ViewController: CAPBridgeViewController {
+              override open func capacitorDidLoad() {
+                  bridge?.registerPluginInstance(HeartAlertWatchPlugin())
+              }
+          }
+          SWIFT
+          gem install xcodeproj\n          ruby -rxcodeproj -e 'p = Xcodeproj::Project.open("ios/App/App.xcodeproj"); t = p.targets.find { |x| x.name == "App" }; g = p.main_group.find_subpath("App", true); %w[HeartAlertWatchReceiver.swift HeartAlertWatchPlugin.swift ViewController.swift].each { |f| r = g.new_file(f); t.source_build_phase.add_file_reference(r) }; %w[WatchConnectivity.framework].each { |f| r = p.frameworks_group.new_file("System/Library/Frameworks/#{f}"); t.frameworks_build_phase.add_file_reference(r) }; p.save'\n          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p=Path('ios/App/App/Base.lproj/Main.storyboard')
+          s=p.read_text()
+          s=re.sub(r'customClass="CAPBridgeViewController" customModule="Capacitor"', 'customClass="ViewController" customModule="App"', s)
+          p.write_text(s)
+          PY
+      - run: npx cap sync ios
+      - name: Build iPhone simulator app
+        run: xcodebuild -project ios/App/App.xcodeproj -scheme App -sdk iphonesimulator -configuration Debug -derivedDataPath ios/App/build CODE_SIGNING_ALLOWED=NO build
+      - name: Generate and build watchOS companion
+        run: |
+          brew install xcodegen
+          cd ios/WatchCompanion
+          xcodegen generate
+          xcodebuild -project HeartAlertWatch.xcodeproj -scheme HeartAlertWatch -sdk watchsimulator -configuration Debug -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: heart-alert-ios-watch-simulator-builds
+          path: |
+            ios/App/build/Build/Products/Debug-iphonesimulator/*.app
+            ios/WatchCompanion/build/Build/Products/Debug-watchsimulator/*.app
