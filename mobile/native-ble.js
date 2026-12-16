@@ -19,8 +19,9 @@ export async function startNativeHeartRate(onMeasurement, onDisconnected = () =>
       const contactSupported = !!(flags & 4);
       const contactDetected = contactSupported ? !!(flags & 2) : null;
       let offset = (flags & 1) ? 3 : 2;
+      if (flags & 8) offset += 2; // Energy Expended field precedes RR intervals.
       const rrIntervalsMs = [];
-      if (flags & 8) {
+      if (flags & 16) {
         while (offset + 1 < value.byteLength) {
           rrIntervalsMs.push(Math.round(value.getUint16(offset, true) * 1000 / 1024));
           offset += 2;
