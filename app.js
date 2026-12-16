@@ -37,7 +37,7 @@ async function connectPlatformWatch(kind){
     platformWatchConnected=false;platformWatchStop=null;
     $('connectionState').textContent='Sin reloj conectado';
     $('connectionState').classList.remove('connected','stale');
-    status('No se pudo conectar con el reloj: '+(e.message||'comprueba que la app complementaria esté instalada.'),true);
+    status('No se pudo conectar con el reloj: '+(e.message||'El complemento nativo no está instalado en esta versión. Instala la app complementaria y vuelve a intentarlo.'),true);
   }finally{$('connect').disabled=false}
 }
 function addReading(v,source,rr=[]){const bpm=Math.round(Number(v));if(!Number.isFinite(bpm)||bpm<25||bpm>240){status('Lectura no válida descartada: '+v,true);return}if(source==='DEMO'&&connected()){stopDemo();status('Demo bloqueada mientras hay sensor conectado.',true);return}const now=new Date();lastAt=now.getTime();$('bpm').textContent=String(bpm);$('alert').querySelector('strong').textContent='Lectura fuera del rango configurado';$('time').textContent='Última lectura: '+now.toLocaleTimeString('es-ES')+' · '+source;$('sourceBadge').textContent=source==='DEMO'?'DEMO · DATOS SIMULADOS':(source==='BLE'?'SENSOR BLE · LECTURA REAL':source==='APPLE_WATCH'?'APPLE WATCH · LECTURA REAL':'WEAR OS · LECTURA REAL');$('headerStatus').textContent=source==='DEMO'?'MODO DEMOSTRACIÓN':'SENSOR CONECTADO';$('headerDot').style.background=source==='DEMO'?'var(--amber)':'var(--green)';evaluate(bpm);history.push({id:String(now.getTime()),bpm,mode,source,timestamp:now.toISOString(),sessionId:session?.id||null,rr});if(history.length>MAX)history=history.slice(-MAX);write('haHistory',history);render();updateStats();watchdog()}
