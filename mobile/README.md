@@ -25,6 +25,13 @@ npx cap sync ios
 npx cap open ios
 ```
 
+## Estado real de compatibilidad (actualizado)
+- La conexión BLE nativa permite seleccionar dispositivos que anuncian el perfil estándar Heart Rate 0x180D y recibir 0x2A37.
+- La app ahora solicita también acceso opcional a Device Information y muestra el fabricante/nombre cuando el dispositivo los publica.
+- La búsqueda web de otros dispositivos puede mostrar periféricos BLE, pero solo se aceptan como fuente de pulsaciones si exponen un servicio y una característica compatibles.
+- Apple Watch, Samsung Galaxy Watch/Wear OS y protocolos propietarios de Xiaomi, Huawei, Garmin, Fitbit, Amazfit, Polar, Suunto y COROS no quedan habilitados por el panel informativo: requieren sus adaptadores oficiales o que el modelo publique el perfil BLE estándar.
+- No se ha certificado compatibilidad por marca o gama. Hace falta probar cada modelo y firmware en un dispositivo físico.
+
 ## Segundo plano
 La conexión BLE nativa está integrada para uso con la app abierta. La monitorización persistente con pantalla bloqueada aún no está implementada: iOS necesita configuración CoreBluetooth background/restoration y Android un Foreground Service `connectedDevice` con notificación persistente y permisos. No afirmar que funciona en segundo plano hasta añadir esos componentes y probarlos en teléfonos reales.
 
