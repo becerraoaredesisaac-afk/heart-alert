@@ -1,0 +1,25 @@
+name: Wear OS companion build
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/wear-build.yml'
+      - 'wear/**'
+jobs:
+  wear-debug:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Build Wear OS companion
+        run: gradle -p wear :HeartAlertWear:assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: heart-alert-wear-debug
+          path: wear/HeartAlertWear/build/outputs/apk/debug/*.apk
