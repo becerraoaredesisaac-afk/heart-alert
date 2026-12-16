@@ -1,36 +1,32 @@
-# HEART ALERT 2.1 — aplicación móvil nativa
+# HEART ALERT 2.2 — conexión web y móvil
 
-Este directorio acompaña a la aplicación web y prepara el empaquetado con Capacitor.
+## Cuenta y almacenamiento
+No hay registro, inicio de sesión ni backend de usuarios. Perfil, límites, contacto, historial y sesiones se guardan en el almacenamiento local del navegador o del WebView nativo del dispositivo. No se envían a un servidor. El almacenamiento es independiente por navegador/dispositivo: Safari, Chrome y la app instalada no comparten automáticamente sus datos. Borrar los datos del navegador o desinstalar la app puede borrar esa información; exporta el CSV si quieres conservar una copia.
 
-## Requisitos
-- Node.js 20+
-- Android Studio + Android SDK para Android
-- macOS + Xcode para compilar iOS
-- Para instalar en iPhone: cuenta Apple Developer, firma y provisioning profile; para App Store, revisión de Apple.
+## Conectividad Bluetooth
+- Web en Chrome/Edge compatible: requiere HTTPS y un sensor que exponga el servicio estándar Heart Rate 0x180D / Measurement 0x2A37.
+- Safari en iPhone: no implementa Web Bluetooth. HTTPS, añadir a pantalla de inicio o cambiar permisos no habilita esta API. La web debe mostrar esta limitación.
+- App nativa iOS/Android: el puente `mobile/native-ble.js` usa `@capacitor-community/bluetooth-le`; Vite lo empaqueta y `app.js` lo selecciona automáticamente cuando corre dentro de Capacitor. La app solicita permisos Bluetooth del sistema.
+- No todos los relojes publican el perfil estándar. Algunos solo sincronizan con su propia aplicación o HealthKit/Health Connect; esos modelos requieren integración específica del fabricante o de la plataforma.
 
-## Preparar proyectos nativos
+## Compilar
+Requisitos: Node.js 20+, Android Studio/SDK; para iOS, Mac con Xcode y firma Apple.
 ```bash
 npm install
+npm run build
 npx cap add android
-npx cap add ios
-npx cap sync
+npx cap sync android
+npx cap open android
 ```
-Después abre con `npm run android:open` o `npm run ios:open`.
+Para iOS en Mac:
+```bash
+npx cap add ios
+npx cap sync ios
+npx cap open ios
+```
 
-## BLE nativo
-`mobile/native-ble.js` usa `@capacitor-community/bluetooth-le` para descubrir dispositivos que anuncien Heart Rate Service (0x180D) y leer Heart Rate Measurement (0x2A37), incluyendo BPM de 8/16 bits y RR intervals. Es una base de integración: debe conectarse al ciclo de vida de la interfaz y probarse con sensores físicos.
+## Segundo plano
+La conexión BLE nativa está integrada para uso con la app abierta. La monitorización persistente con pantalla bloqueada aún no está implementada: iOS necesita configuración CoreBluetooth background/restoration y Android un Foreground Service `connectedDevice` con notificación persistente y permisos. No afirmar que funciona en segundo plano hasta añadir esos componentes y probarlos en teléfonos reales.
 
-## Segundo plano: limitaciones reales
-- **iOS:** CoreBluetooth puede restaurar conexiones y eventos en segundo plano si se habilitan los modos Bluetooth adecuados y se implementa el estado/restauración nativa. iOS puede suspender o terminar procesos; no se garantiza monitorización ilimitada. HealthKit/Apple Watch requieren permisos y APIs separadas.
-- **Android:** la monitorización sostenida requiere un Foreground Service de tipo `connectedDevice`, notificación persistente, permisos Bluetooth runtime y tratamiento de restricciones de batería. La implementación de ese servicio y su integración con el puente JS todavía requiere completar y validar el código nativo.
-- El plugin BLE por sí solo no garantiza ejecución continua en segundo plano. No se debe presentar la función como operativa hasta completar los servicios nativos y pruebas de bloqueo de pantalla, suspensión y reconexión.
-
-## Sonidos de alarma
-La web usa Web Audio y necesita interacción previa del usuario. En la app nativa, el volumen final depende del volumen multimedia/tono, modo silencio, No molestar y políticas del sistema. Una app no puede forzar el volumen físico al máximo ni saltarse esos controles. Para alarmas fiables con pantalla apagada se necesita implementar sonido/notificación nativos en cada plataforma.
-
-## Estado
-- Preparado: configuración Capacitor, dependencias, adaptador BLE nativo de perfil estándar.
-- Pendiente: generar y revisar proyectos Xcode/Android Studio, integrar adaptador en la interfaz, servicios BLE persistentes de segundo plano, permisos/consentimiento, sonido nativo, firma, pruebas con sensores y publicación en tiendas.
-- No hay todavía APK/IPA firmado ni publicación en App Store/Google Play.
-
-Compatibilidad no universal: los dispositivos que no expongan el perfil estándar requieren SDK o integración del fabricante. HEART ALERT es una herramienta deportiva/educativa, no un dispositivo médico ni un sustituto de atención de urgencia.
+## Estado y seguridad
+La compilación CI de Android genera un APK debug si pasa. No genera IPA ni firma de App Store. Probar con una banda física antes de usar en entrenamientos. HEART ALERT es una herramienta deportiva/educativa, no un dispositivo médico ni sistema de emergencias.
