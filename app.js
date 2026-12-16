@@ -5,6 +5,7 @@ const $=id=>document.getElementById(id);
 const MODES={rest:['low','high'],training:['trainLow','trainHigh'],recovery:['recoveryLow','recoveryHigh']};
 let mode='rest',demoTimer=null,sessionTimer=null,staleTimer=null,device=null,charac=null,session=null,lastAt=0,outliers=0,audioCtx=null,lastAlarmAt=0,nativeBleStop=null,nativeConnected=false,platformWatchStop=null,platformWatchConnected=false;
 const MAX=5000,STALE=10000;
+// Reconnect only the previously selected BLE device; never reopen discovery silently.
 const alertEngine=createAlertEngine({consecutive:3,cooldownMs:5000});
 const reconnectManager=createReconnectManager({reconnect:async()=>{if(!nativeBleStop?.reconnect)throw new Error('No hay sensor autorizado para reconectar');await nativeBleStop.reconnect();},onState:e=>{if(e.state==='reconnecting')status('Reconectando con el sensor autorizado (intento '+e.attempt+')…');if(e.state==='connected'){nativeConnected=true;$('connectionState').textContent='Conectado · sensor BLE';$('connectionState').classList.remove('stale');$('connectionState').classList.add('connected');$('disconnect').disabled=false;$('headerStatus').textContent='SENSOR CONECTADO';status('Conexión Bluetooth recuperada. Esperando la siguiente lectura.');watchdog()}if(e.state==='exhausted'){nativeConnected=false;status('No se pudo recuperar el sensor. Reconecta manualmente.',true);notify('HEART ALERT','No se pudo recuperar la conexión con el sensor.');}}});
 function read(k,d){try{const x=localStorage.getItem(k);return x===null?d:JSON.parse(x)}catch(e){return d}}
