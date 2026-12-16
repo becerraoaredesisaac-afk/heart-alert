@@ -44,7 +44,7 @@ function addReading(v,source,rr=[]){const bpm=Math.round(Number(v));if(!Number.i
 function parseHR(v){if(!v||v.byteLength<2)throw Error('Paquete incompleto');const f=v.getUint8(0),wide=!!(f&1);let i=1;if(v.byteLength<i+(wide?2:1))throw Error('BPM incompleto');const bpm=wide?v.getUint16(i,true):v.getUint8(i);i+=wide?2:1;const supported=!!(f&4),contact=supported?!!(f&2):null;if(f&8){if(v.byteLength<i+2)throw Error('Energía incompleta');i+=2}const rr=[];if(f&16)while(i+1<v.byteLength){rr.push(v.getUint16(i,true)*1000/1024);i+=2}return{bpm,contact,rr}}
 function onHR(e){try{const m=parseHR(e.target.value);if(m.contact===false){status('El sensor indica mal contacto con la piel. Ajusta la banda.',true);return}addReading(m.bpm,'BLE',m.rr)}catch(x){status('No se pudo interpretar BLE: '+x.message,true)}}
 function watchdog(){clearTimeout(staleTimer);staleTimer=setTimeout(()=>{if(connected()&&Date.now()-lastAt>=STALE){$('connectionState').textContent='Sin lecturas recientes';$('connectionState').classList.add('stale');$('state').textContent='Señal desactualizada';$('state').classList.add('bad');$('alert').querySelector('strong').textContent='Señal del sensor interrumpida';$('alert').classList.add('show');$('message').textContent='No llegan datos recientes. La última cifra no es actual.';notify('HEART ALERT','No llegan nuevas lecturas del sensor.');status('BLE conectado pero sin lecturas recientes. Comprueba el sensor.',true)}},STALE+50)}
-async function connectNativeBLE(){
+async function connectNativeBLE(discoverAll=false){
   stopDemo();
   if((nativeConnected&&nativeBleStop)||platformWatchConnected)await disconnectBLE();
   try{
@@ -59,7 +59,8 @@ async function connectNativeBLE(){
         const label=[info.manufacturer,info.name].filter(Boolean).join(' · ')||'Sensor BLE';
         $('connectionState').textContent='Conectado · '+label;
         status('Dispositivo identificado: '+label+'. HEART ALERT recibe pulsaciones mediante el perfil BLE estándar.');
-      }
+      },
+      discoverAll
     );
     nativeConnected=true;
     lastAt=Date.now();
@@ -79,7 +80,7 @@ async function connectNativeBLE(){
 }
 async function connectBLE(all=false){
   unlockAudio();
-  if(window.Capacitor?.isNativePlatform?.())return connectNativeBLE();
+  if(window.Capacitor?.isNativePlatform?.())return connectNativeBLE(all);
   if(!window.isSecureContext){status('Bluetooth web requiere HTTPS.',true);return}
   if(!navigator.bluetooth?.requestDevice){status('Web Bluetooth no está disponible. Prueba Chrome en Android u ordenador. Safari iPhone requiere una app nativa.',true);return}stopDemo();if(device)await disconnectBLE();let selected=null;try{$('connect').disabled=true;status('Selecciona tu banda o reloj…');selected=await navigator.bluetooth.requestDevice(all?{acceptAllDevices:true,optionalServices:['heart_rate','battery_service','device_information']}:{filters:[{services:['heart_rate']}],optionalServices:['heart_rate','battery_service','device_information']});device=selected;device.addEventListener('gattserverdisconnected',onDisconnected);const server=await device.gatt.connect(),service=await server.getPrimaryService('heart_rate'),ch=await service.getCharacteristic('heart_rate_measurement');charac=ch;ch.addEventListener('characteristicvaluechanged',onHR);await ch.startNotifications();$('connectionState').textContent='Conectado · '+(device.name||'Sensor BLE');$('connectionState').classList.add('connected');$('disconnect').disabled=false;$('headerStatus').textContent='SENSOR CONECTADO';lastAt=Date.now();watchdog();status('Sensor conectado. Comprueba que las lecturas se actualizan.')}catch(e){if(selected)selected.removeEventListener('gattserverdisconnected',onDisconnected);if(charac)charac.removeEventListener('characteristicvaluechanged',onHR);if(selected?.gatt?.connected)try{selected.gatt.disconnect()}catch(_){}device=null;charac=null;$('connectionState').textContent='Sin sensor conectado';$('connectionState').classList.remove('connected','stale');$('disconnect').disabled=true;status(e.name==='NotFoundError'?'No se seleccionó dispositivo.':'Conexión fallida: '+(e.message||'error desconocido')+'. Se requiere Heart Rate 0x180D.',true)}finally{$('connect').disabled=false}}
 function onDisconnected(){nativeConnected=false;platformWatchConnected=false;platformWatchStop=null;nativeBleStop=null;clearTimeout(staleTimer);if(charac)charac.removeEventListener('characteristicvaluechanged',onHR);charac=null;device=null;$('connectionState').textContent='Sensor desconectado';$('connectionState').classList.remove('connected','stale');$('disconnect').disabled=true;$('headerStatus').textContent='SIN SENSOR';$('sourceBadge').textContent='SIN LECTURA ACTUAL';$('state').textContent='Sin señal del sensor';$('state').classList.add('bad');$('alert').querySelector('strong').textContent='Señal del sensor interrumpida';$('alert').classList.add('show');$('message').textContent='El sensor se ha desconectado. La última lectura ya no es actual.';status('Sensor desconectado. Vuelve a conectarlo cuando esté disponible.',true)}
