@@ -3,7 +3,8 @@
 Monitor deportivo de frecuencia cardíaca, sesiones, estadísticas locales y alertas informativas.
 
 ## Privacidad y cuentas
-- No hay cuentas, registro, inicio de sesión ni servidor de usuarios.
+- Acceso directo: no hay pantalla de registro, cuentas ni inicio de sesión.
+- La app funciona como instalación local y no necesita crear una cuenta ni conectarse a un servidor de usuarios.
 - Perfil, contacto, límites, historial y sesiones se guardan localmente en el navegador o WebView de la app.
 - Los datos no se sincronizan entre Safari, Chrome y la app instalada. Cada entorno mantiene su almacenamiento local.
 - Exporta el historial CSV para guardar una copia externa.
